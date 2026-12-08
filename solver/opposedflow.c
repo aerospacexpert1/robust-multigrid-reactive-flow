@@ -2076,6 +2076,9 @@ int main(int argc, char **argv) {
     Grid g; Phys ph; Controls c; Fields f;
     init_case(&g,&ph,&c);
     parse_args(argc,argv,&g,&ph,&c);
+    /* RMT_LINE=1: zebra x-line Gauss-Seidel on every smoothed RMT level (as PBENCH option sm=line);
+       unset or 0 leaves the production point smoother unchanged. */
+    { const char *e = getenv("RMT_LINE"); if (e && atoi(e) != 0) g_rmtV2Line = 1; }
 
     omp_set_dynamic(0);
     omp_set_num_threads(c.threads);
@@ -2095,6 +2098,7 @@ int main(int argc, char **argv) {
     printf("Pressure solver: RMT (rmt_impl.h)\n");
 #endif
     printf("RMT: smoothSweeps=%d, maxCycles=%d, threads=%d\n", c.mgPostSmooth, c.poissonIters, c.threads);
+    if (g_rmtV2Line) printf("RMT smoother: zebra x-line Gauss-Seidel (RMT_LINE=1)\n");
     printf("Grid Nx=%d Ny=%d dx=%.6e dy=%.6e\n",g.Nx,g.Ny,g.dx,g.dy);
     printf("Time end=%g dt0=%g dtMax=%g write=%g maxCo=%g maxDi=%g\n",
            c.endTime,c.dt0,c.dtMax,c.writeInterval,c.maxCo,c.maxDi);

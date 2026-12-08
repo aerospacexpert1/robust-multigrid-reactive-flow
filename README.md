@@ -9,7 +9,7 @@ The repository contains the codes that produced the results of the thesis:
 
 | Folder | Content | Thesis |
 |---|---|---|
-| `solver/` | Two-dimensional low-Mach reacting-flow solver (laminar opposed-jet diffusion flame, variable density, single global reaction). Pressure solver: production RMT or geometry-aware RMT (RMTA). C, OpenMP. | Chapters 3 and 5 |
+| `solver/` | Two-dimensional low-Mach reacting-flow solver (laminar opposed-jet diffusion flame, variable density, single global reaction). Pressure solver: RMT with the point smoother (RMT (point), production) or the zebra line smoother (RMT (line), environment variable `RMT_LINE=1`), or geometry-aware RMT (RMTA). C, OpenMP. | Chapters 3 and 5 |
 | `include/` | RMT (`rmt_impl.h`) and RMTA (`rmta_impl.h`) pressure solvers, shared by the solver and PBENCH. | Chapter 3 |
 | `pbench/` | Pressure benchmark code (PBENCH): solves stored pressure systems with RMT, RMTA and full-depth classical multigrid (pointwise and line smoother), and with the further references (classical multigrid with the RMTA rule, parallel memory operations, RMT with a line smoother, fast direct solver). `mms_gen.c` writes the systems of the MMS study. | Chapters 4 and 5 |
 | `lfa/` | Local Fourier analysis of the red–black Gauss–Seidel smoother: script and description of the method (`lfa/README.md`). | Chapter 3 |
@@ -34,7 +34,7 @@ This builds five programs in `bin/`:
 
 | Program | Description |
 |---|---|
-| `opposedflow` | reacting-flow solver with production RMT |
+| `opposedflow` | reacting-flow solver with RMT (point); with `RMT_LINE=1`, RMT (line) |
 | `opposedflow_rmta` | the same solver with RMTA (`-DRMT_ANISO`) |
 | `pbench` | pressure benchmark: RMT and classical multigrid |
 | `pbench_rmta` | pressure benchmark: RMTA (`-DRMT_ANISO`) |
@@ -102,7 +102,8 @@ and written to `further_*.csv`.
 
 ### Reacting-flow runs (Chapter 5)
 
-`scripts/run_reacting.sh CASE MESH END [rmt|rmta] [SWEEPS]` runs one case. The cases are
+`scripts/run_reacting.sh CASE MESH END [rmt|rmtline|rmta] [SWEEPS]` runs one case (`rmt`: RMT (point),
+s = 16; `rmtline`: RMT (line), s = 8; `rmta`: RMTA, s = 6). The cases are
 
 | CASE | Description |
 |---|---|
@@ -128,7 +129,7 @@ The runs of the thesis (table of runs in Chapter 5) are
 | nominal case continued to 10 s, M3 and M4 | `RESTART=runs/NOM_M4_rmt16/ckpt/ckpt_864x288_t8.bin CKPT_TIMES=9,10 scripts/run_reacting.sh NOM M4 10.001 rmt 16 runs/SS_NOM_M4` (and M3) |
 | nominal case on M5 from the M4 steady state | `RESTART=runs/NOM_M4_rmt16/ckpt/ckpt_864x288_t8.bin CKPT_TIMES=9,10 scripts/run_reacting.sh NOM M5 10.001 rmt 16 runs/SS_NOM_M5` |
 | time step Δt/2 and Δt/4, M3 | `RESTART=runs/NOM_M3_rmt16/ckpt/ckpt_432x144_t8.bin EXTRA_ARGS="-maxCo 0.025 -maxDi 0.225" scripts/run_reacting.sh NOM M3 14.001 rmt 16 runs/DT2_M3` (Δt/4: `-maxCo 0.0125 -maxDi 0.1125`; the reference run with Δt uses no `EXTRA_ARGS`) |
-| in-solver comparison, M1–M4 | `scripts/run_reacting.sh NOM M1 2.001 rmt 16`, `... rmta 6`, `... rmta 4` |
+| in-solver comparison, M1–M4 | `scripts/run_reacting.sh NOM M1 2.001 rmt 16`, `... rmta 6`, `... rmta 4`, `... rmtline 8` |
 
 The continued runs need the checkpoint at t = 8 s of the nominal runs, so run those with
 `CKPT_TIMES=8` (or the list below). In the thesis, the time-step runs were made in two parts,

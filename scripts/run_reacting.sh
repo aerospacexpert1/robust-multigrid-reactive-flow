@@ -4,8 +4,9 @@
 #   CASE    NOM (nominal, = BC2 = S1), L1 (Pr = Sc = 1, unity Lewis number), BC1, BC3, S2, S3,
 #           HQ2, HQP (nominal case with twice the heat of reaction and with the physical value)
 #   MESH    M1 (108x36) ... M6 (3456x1152), all with dy = 3 dx
-#   SOLVER  rmt (default, production RMT) or rmta (geometry-aware RMT)
-#   SWEEPS  smoothing sweeps s (default 16 for rmt, 6 for rmta)
+#   SOLVER  rmt (default, RMT (point): production RMT with the point smoother), rmtline (RMT (line):
+#           RMT with the zebra x-line smoother, RMT_LINE=1) or rmta (geometry-aware RMT)
+#   SWEEPS  smoothing sweeps s (default 16 for rmt, 8 for rmtline, 6 for rmta)
 # Threads: OMP_NUM_THREADS (the thesis used 56 threads on one socket).
 # Pressure systems for PBENCH: set PDUMP_STEPS / PDUMP_TIMES (see README); checkpoints: CKPT_TIMES.
 # RESTART=checkpoint continues a run (on a finer mesh with bilinear interpolation); EXTRA_ARGS adds
@@ -18,7 +19,8 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CASE=${1:?CASE}; MESH=${2:?MESH}; END=${3:?END_TIME}; SOLVER=${4:-rmt}
 case $SOLVER in rmt) BIN=$ROOT/bin/opposedflow; SW=${5:-16};; rmta) BIN=$ROOT/bin/opposedflow_rmta; SW=${5:-6};;
-  *) echo "SOLVER must be rmt or rmta" >&2; exit 2;; esac
+  rmtline) BIN=$ROOT/bin/opposedflow; SW=${5:-8}; export RMT_LINE=1;;
+  *) echo "SOLVER must be rmt, rmtline or rmta" >&2; exit 2;; esac
 OUT=${6:-runs/${CASE}_${MESH}_${SOLVER}${SW}}
 declare -A NX=([M1]=108 [M2]=216 [M3]=432 [M4]=864 [M5]=1728 [M6]=3456)
 declare -A NY=([M1]=36  [M2]=72  [M3]=144 [M4]=288 [M5]=576  [M6]=1152)
