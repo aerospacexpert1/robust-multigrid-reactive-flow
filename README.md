@@ -1,5 +1,7 @@
 # robust-multigrid-reactive-flow
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25122053.svg)](https://doi.org/10.5281/zenodo.25122053)
+
 Source code of the MSc thesis
 
 > Ömer Uğur Zayıfoğlu, *Application of the Robust Multigrid Technique to a Structured-Grid
@@ -8,7 +10,8 @@ Source code of the MSc thesis
 and of the article based on it (under review). The article uses the same programs and the same
 solver strings; its RMT (point) and RMT (line) are `RMT:s=16` and `RMT:s=8:sm=line`
 (see [Solver configurations](#solver-configurations)). Release v1.0.0 is the version of the code
-that produced the results of the thesis and of the article; it is archived on Zenodo with a DOI.
+that produced the results of the thesis and of the article; it is archived on Zenodo,
+[doi:10.5281/zenodo.25122053](https://doi.org/10.5281/zenodo.25122053).
 
 The repository contains the codes that produced the results of the thesis:
 
@@ -221,7 +224,10 @@ fewer threads; the cycle counts are the same as without `cl=1`.
 ## Citation
 
 Please cite the thesis (see `CITATION.cff`). To cite the code itself, use the Zenodo DOI of the
-release you used.
+release you used; for v1.0.0:
+
+> Ö. U. Zayıfoğlu, robust-multigrid-reactive-flow v1.0.0 [software], Zenodo, 2026.
+> https://doi.org/10.5281/zenodo.25122053
 
 ## License
 
