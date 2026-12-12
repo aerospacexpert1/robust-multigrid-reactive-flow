@@ -5,13 +5,18 @@ Source code of the MSc thesis
 > Ömer Uğur Zayıfoğlu, *Application of the Robust Multigrid Technique to a Structured-Grid
 > Reacting-Flow Solver*, Middle East Technical University, Department of Aerospace Engineering, 2026.
 
+and of the article based on it (under review). The article uses the same programs and the same
+solver strings; its RMT (point) and RMT (line) are `RMT:s=16` and `RMT:s=8:sm=line`
+(see [Solver configurations](#solver-configurations)). Release v1.0.0 is the version of the code
+that produced the results of the thesis and of the article; it is archived on Zenodo with a DOI.
+
 The repository contains the codes that produced the results of the thesis:
 
 | Folder | Content | Thesis |
 |---|---|---|
 | `solver/` | Two-dimensional low-Mach reacting-flow solver (laminar opposed-jet diffusion flame, variable density, single global reaction). Pressure solver: RMT with the point smoother (RMT (point), production) or the zebra line smoother (RMT (line), environment variable `RMT_LINE=1`), or geometry-aware RMT (RMTA). C, OpenMP. | Chapters 3 and 5 |
 | `include/` | RMT (`rmt_impl.h`) and RMTA (`rmta_impl.h`) pressure solvers, shared by the solver and PBENCH. | Chapter 3 |
-| `pbench/` | Pressure benchmark code (PBENCH): solves stored pressure systems with RMT, RMTA and full-depth classical multigrid (pointwise and line smoother), and with the further references (classical multigrid with the RMTA rule, parallel memory operations, RMT with a line smoother, fast direct solver). `mms_gen.c` writes the systems of the MMS study. | Chapters 4 and 5 |
+| `pbench/` | Pressure benchmark code (PBENCH): solves stored pressure systems with RMT (point and line), RMTA and full-depth classical multigrid (pointwise and line smoother), and with the further references (classical multigrid with the RMTA rule, parallel memory operations, RMT (line) with other numbers of sweeps, RMTA with the line smoother, fast direct solver). `mms_gen.c` writes the systems of the MMS study. | Chapters 4 and 5 |
 | `lfa/` | Local Fourier analysis of the red–black Gauss–Seidel smoother: script and description of the method (`lfa/README.md`). | Chapter 3 |
 | `openfoam/` | OpenFOAM v2312 reference case (`rhoReactingFoam`, ideal gas). | Chapter 5 |
 | `scripts/` | Scripts that run the cases, the MMS study and the solver comparison of the thesis. | Chapters 4 and 5 |
@@ -48,24 +53,24 @@ Nominal case on the coarsest mesh M1 (108 × 36 cells) to t = 2 s:
 OMP_NUM_THREADS=8 scripts/run_reacting.sh NOM M1 2.001
 ```
 
-One system of the MMS study (aspect ratio 3, M1) with three solvers:
+One system of the MMS study (aspect ratio 3, M1) with five solvers:
 
 ```
 bin/mms_gen 108 36 0.02 0.02 mms.bin
 PBENCH_MMS_OUT=mms_error.csv bin/pbench mms.bin cold strict 1000 bench.csv hist.csv \
-    "RMT:s=16" "MG:r=2:g=1:L=0:c=direct" "MG:r=2:g=1:L=0:c=direct:sm=line"
+    "RMT:s=16" "RMT:s=8:sm=line" "MG:r=2:g=1:L=0:c=direct" "MG:r=2:g=1:L=0:c=direct:sm=line"
 bin/pbench_rmta mms.bin cold strict 1000 bench.csv hist.csv "RMTA:s=6"
 ```
 
-The cycle counts are 8 (RMT), 17 (MG2-V), 10 (MG2-V with line smoother) and 10 (RMTA, s = 6),
-as in the cycle-count tables of Chapter 4. Three of the further references on the same system:
+The cycle counts are 8 (RMT (point)), 7 (RMT (line)), 17 (MG2-V), 10 (MG2-V with line smoother)
+and 10 (RMTA, s = 6), as in the cycle-count tables of Chapter 4. Two of the further references on
+the same system:
 
 ```
-bin/pbench mms.bin cold strict 1000 bench.csv hist.csv \
-    "MG:r=2:g=1:L=0:c=direct:sc=geo" "RMT:s=8:sm=line" "FFT"
+bin/pbench mms.bin cold strict 1000 bench.csv hist.csv "MG:r=2:g=1:L=0:c=direct:sc=geo" "FFT"
 ```
 
-give 8 (MG2-V with the RMTA rule), 7 (RMT with the line smoother, s = 8) and 1 (direct solver).
+give 8 (MG2-V with the RMTA rule) and 1 (direct solver).
 
 ## Reproducing the results of the thesis
 
@@ -85,14 +90,14 @@ python3 lfa/lfa_rbgs.py
 scripts/run_mms_study.sh results/mms 1 16 56
 ```
 
-Aspect ratios 1, 3, 9 and 27 on meshes M1–M6, all ten solver configurations, zero initial
+Aspect ratios 1, 3, 9 and 27 on meshes M1–M6, all eleven solver configurations, zero initial
 guess, strict test ‖r‖∞ ≤ 10⁻¹⁰ ‖r₀‖∞. The discretisation errors are written to
 `mms_error_*.csv`, the cycle counts and times to `bench_*.csv`, and the residual histories to
 `hist_*.csv`.
 
 The further references of Section 4.7 (classical multigrid with the RMTA rule, parallel memory
-operations, RMT and RMTA with the line smoother, the combined remedies and the fast direct solver,
-with MG2-V and RMTA (s = 6) in the same run) are run with
+operations, RMT (line) with s = 2, 4, 16, RMTA with the line smoother, the combined remedies and
+the fast direct solver, with MG2-V and RMTA (s = 6) in the same run) are run with
 
 ```
 SOLVERS=further scripts/run_mms_study.sh results/mms 1 16 56
@@ -159,7 +164,7 @@ RESTART=runs/NOM_M4_rmt16/ckpt/ckpt_864x288_t0.5.bin PDUMP_TIMES=0.501,0.502 VDC
 THREADS="1 16 56 112" scripts/run_pbench.sh results/pbench runs/*/dumps
 ```
 
-Every system is solved by the ten configurations with five combinations of initial guess
+Every system is solved by the eleven configurations with five combinations of initial guess
 (recorded, uniform p₀, zero) and stopping test (production, strict). The further references of
 Section 5.5.5 were run with
 
@@ -184,7 +189,8 @@ The fields along the centerline x = L_x/2 are sampled with `postProcess -func sa
 
 | Name in the thesis | PBENCH solver string |
 |---|---|
-| RMT (production, s = 16) | `RMT:s=16` |
+| RMT (point, s = 16), production | `RMT:s=16` |
+| RMT (line, s = 8) | `RMT:s=8:sm=line` |
 | RMTA (s = 4, s = 6) | `RMTA:s=4`, `RMTA:s=6` (with `pbench_rmta`) |
 | MG2-V, MG2-W, MG3-V | `MG:r=2:g=1:L=0:c=direct`, `MG:r=2:g=2:L=0:c=direct`, `MG:r=3:g=1:L=0:c=direct` |
 | MG2-V line (3,3) | `MG:r=2:g=1:L=0:c=direct:sm=line` |
@@ -199,7 +205,7 @@ Further references (Sections 4.7 and 5.5.5):
 | MG2-V, MG3-V, MG2-W with the RMTA rule | `MG:r=2:g=1:L=0:c=direct:sc=geo`, `MG:r=3:g=1:L=0:c=direct:sc=geo`, `MG:r=2:g=2:L=0:c=direct:sc=geo` |
 | MG2-V with parallel memory operations | `MG:r=2:g=1:L=0:c=direct:cl=1` |
 | MG2-V with the RMTA rule and parallel memory operations | `MG:r=2:g=1:L=0:c=direct:sc=geo:cl=1` |
-| RMT with the line smoother (s = 4, 8, 16) | `RMT:s=4:sm=line`, `RMT:s=8:sm=line`, `RMT:s=16:sm=line` |
+| RMT (line) with s = 2, 4, 16 | `RMT:s=2:sm=line`, `RMT:s=4:sm=line`, `RMT:s=16:sm=line` |
 | RMTA with the line smoother (s = 2, 4) | `RMTA:s=2:sm=line`, `RMTA:s=4:sm=line` (with `pbench_rmta`) |
 | RMTA rule with the line smoother | `MG:r=2:g=1:L=0:c=direct:sc=geo:sm=line`, `MG:r=3:g=1:L=0:c=direct:sc=geo:sm=line` |
 | fast direct solver | `FFT` |
@@ -214,7 +220,8 @@ fewer threads; the cycle counts are the same as without `cl=1`.
 
 ## Citation
 
-See `CITATION.cff`.
+Please cite the thesis (see `CITATION.cff`). To cite the code itself, use the Zenodo DOI of the
+release you used.
 
 ## License
 
