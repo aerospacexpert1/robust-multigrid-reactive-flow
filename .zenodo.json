@@ -1,0 +1,22 @@
+{
+  "upload_type": "software",
+  "title": "robust-multigrid-reactive-flow: RMT, RMTA and classical multigrid pressure solvers for a structured-grid reacting-flow solver",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Zayıfoğlu, Ömer Uğur",
+      "affiliation": "Middle East Technical University, Department of Aerospace Engineering"
+    }
+  ],
+  "description": "<p>Source code of the MSc thesis <em>Application of the Robust Multigrid Technique to a Structured-Grid Reacting-Flow Solver</em> (Middle East Technical University, Department of Aerospace Engineering, 2026) and of the article based on it.</p><p>The repository contains a two-dimensional low-Mach reacting-flow solver whose pressure equation is solved with the Robust Multigrid Technique (RMT) with the point smoother (RMT (point)) or the zebra line smoother (RMT (line)), or with its geometry-aware variant RMTA; the pressure benchmark code PBENCH with full-depth classical multigrid (pointwise and line smoother), further references and a fast direct solver; the generator of the manufactured-solution systems; the local Fourier analysis of the smoother; the scripts of the runs; and the OpenFOAM v2312 reference case.</p>",
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "robust multigrid technique",
+    "multigrid",
+    "pressure Poisson equation",
+    "low-Mach reacting flow",
+    "anisotropic grids",
+    "line smoother"
+  ]
+}

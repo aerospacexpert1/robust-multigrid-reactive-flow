@@ -2,6 +2,24 @@ cff-version: 1.2.0
 message: "If you use this code, please cite the thesis below."
 title: "robust-multigrid-reactive-flow: RMT, RMTA and classical multigrid pressure solvers for a structured-grid reacting-flow solver"
 type: software
+version: "1.0.0"
+date-released: "2026-12-12"
+abstract: >-
+  Source code of the MSc thesis "Application of the Robust Multigrid Technique to a
+  Structured-Grid Reacting-Flow Solver" (Middle East Technical University, 2026) and of the
+  article based on it: a two-dimensional low-Mach reacting-flow solver whose pressure equation
+  is solved with the Robust Multigrid Technique (RMT) with the point smoother or the zebra line
+  smoother, or with its geometry-aware variant RMTA; the pressure benchmark code PBENCH with
+  full-depth classical multigrid, further references and a fast direct solver; the generator of
+  the manufactured-solution systems; the local Fourier analysis of the smoother; and the
+  OpenFOAM reference case.
+keywords:
+  - robust multigrid technique
+  - multigrid
+  - pressure Poisson equation
+  - low-Mach reacting flow
+  - anisotropic grids
+  - line smoother
 authors:
   - family-names: "Zayıfoğlu"
     given-names: "Ömer Uğur"
