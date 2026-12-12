@@ -26,6 +26,10 @@ authors:
     affiliation: "Middle East Technical University, Department of Aerospace Engineering"
 license: MIT
 repository-code: "https://github.com/aerospacexpert1/robust-multigrid-reactive-flow"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25122053"
+    description: "Zenodo archive of release v1.0.0"
 preferred-citation:
   type: thesis
   thesis-type: "Master's thesis"
